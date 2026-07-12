@@ -17,7 +17,7 @@
             "main": "src/main.ts",
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
-            "assets": [],
+            "assets": ["src/_redirects"],
             "styles": ["src/styles.css"],
             "scripts": []
           },
@@ -26,7 +26,13 @@
               "budgets": [
                 { "type": "initial", "maximumWarning": "1mb", "maximumError": "2mb" }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "fileReplacements": [
+                { "replace": "src/environments/environment.ts", "with": "src/environments/environment.prod.ts" }
+              ],
+              "optimization": {
+                "fonts": false
+              }
             },
             "development": {
               "optimization": false,
