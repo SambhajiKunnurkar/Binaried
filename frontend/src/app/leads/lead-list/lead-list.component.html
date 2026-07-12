@@ -1,0 +1,149 @@
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">P</span>
+      <span>PulseCRM</span>
+    </div>
+    <div class="topbar-right">
+      <span class="user-name" *ngIf="userName">Hi, {{ userName }}</span>
+      <button class="btn btn-ghost" (click)="logout()">Log out</button>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="summary-row">
+      <div class="summary-card">
+        <span class="summary-label">Total leads</span>
+        <span class="summary-value">{{ leads.length }}</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Pipeline value</span>
+        <span class="summary-value">₹{{ pipelineValue | number }}</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-label">Won</span>
+        <span class="summary-value">{{ wonCount }}</span>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <input
+        class="search-input"
+        type="text"
+        placeholder="Search by name or company…"
+        [(ngModel)]="searchTerm"
+      />
+      <select class="status-select" [(ngModel)]="statusFilter">
+        <option value="All">All statuses</option>
+        <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+      </select>
+      <button class="btn btn-accent" (click)="openCreatePanel()">+ New lead</button>
+    </section>
+
+    <p class="error-text" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+    <section class="table-wrap" *ngIf="!loading; else loadingBlock">
+      <table class="lead-table" *ngIf="filteredLeads.length; else emptyBlock">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Company</th>
+            <th>Contact</th>
+            <th>Status</th>
+            <th>Value</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let lead of filteredLeads">
+            <td class="lead-name">{{ lead.name }}</td>
+            <td>{{ lead.company || '—' }}</td>
+            <td>
+              <div class="contact-cell">
+                <span>{{ lead.email || '—' }}</span>
+                <span class="contact-phone" *ngIf="lead.phone">{{ lead.phone }}</span>
+              </div>
+            </td>
+            <td><span [class]="statusClass(lead.status)">{{ lead.status }}</span></td>
+            <td>₹{{ (lead.value || 0) | number }}</td>
+            <td class="row-actions">
+              <button class="btn btn-ghost" (click)="openEditPanel(lead)">Edit</button>
+              <button class="btn btn-danger" (click)="remove(lead)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <ng-template #emptyBlock>
+        <div class="empty-state">
+          <h3>No leads here yet</h3>
+          <p>Add your first lead to start building your pipeline.</p>
+          <button class="btn btn-primary" (click)="openCreatePanel()">+ New lead</button>
+        </div>
+      </ng-template>
+    </section>
+
+    <ng-template #loadingBlock>
+      <div class="loading-state">Loading leads…</div>
+    </ng-template>
+  </main>
+
+  <div class="panel-backdrop" *ngIf="panelOpen" (click)="closePanel()"></div>
+  <aside class="panel" *ngIf="panelOpen">
+    <div class="panel-header">
+      <h2>{{ editingId ? 'Edit lead' : 'New lead' }}</h2>
+      <button class="btn btn-ghost" (click)="closePanel()">Close</button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate class="panel-form">
+      <div class="field">
+        <label for="name">Name</label>
+        <input id="name" type="text" formControlName="name" placeholder="Jane Doe" />
+        <span class="error-text" *ngIf="form.get('name')?.touched && form.get('name')?.invalid">
+          Name is required.
+        </span>
+      </div>
+
+      <div class="field">
+        <label for="company">Company</label>
+        <input id="company" type="text" formControlName="company" placeholder="Acme Inc." />
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" formControlName="email" placeholder="jane@acme.com" />
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <input id="phone" type="text" formControlName="phone" placeholder="+91 98765 43210" />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="status">Status</label>
+          <select id="status" formControlName="status">
+            <option *ngFor="let s of statuses" [value]="s">{{ s }}</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="value">Deal value (₹)</label>
+          <input id="value" type="number" min="0" formControlName="value" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="notes">Notes</label>
+        <textarea id="notes" rows="4" formControlName="notes" placeholder="Any context worth remembering…"></textarea>
+      </div>
+
+      <div class="panel-actions">
+        <button type="button" class="btn btn-ghost" (click)="closePanel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          {{ saving ? 'Saving…' : (editingId ? 'Save changes' : 'Add lead') }}
+        </button>
+      </div>
+    </form>
+  </aside>
+</div>
