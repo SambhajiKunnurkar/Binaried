@@ -123,6 +123,29 @@ issues, CORS, environment variable mistakes.)*
 
 ---
 
+## Deploying for a live demo
+
+**Database — MongoDB Atlas:** create a free M0 cluster, allow access from `0.0.0.0/0`, and
+copy the connection string into `MONGO_URI`.
+
+**Backend — Render (or any Node host):**
+- Root directory: `backend`
+- Build command: `npm install`
+- Start command: `npm start`
+- Env vars: `MONGO_URI`, `JWT_SECRET`
+- Note: Render's free tier sleeps after 15 minutes of inactivity; the first request after
+  that can take 30-60 seconds to wake up. Worth mentioning to whoever reviews the live demo.
+
+**Frontend — Netlify (or Vercel):**
+- Base directory: `frontend`
+- Build command: `npm run build -- --configuration production`
+- Publish directory: `frontend/dist/pulsecrm`
+- Before building, edit `src/environments/environment.prod.ts` and set `apiUrl` to your
+  deployed backend URL (e.g. `https://your-app.onrender.com/api`)
+- `src/_redirects` is already included so Angular's client-side routing works on refresh/deep links
+
+---
+
 ## Notes
 
 Passwords are hashed with bcrypt before storage; JWTs are used for stateless auth. This is a
