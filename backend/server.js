@@ -8,7 +8,7 @@ const leadRoutes = require('./routes/leads');
 
 const app = express();
 
-app.use(cors({ origin: 'binariedproject.netlify.app' }));
+app.use(cors());
 app.use(express.json());
 
 app.get('/api/health', (req, res) => {
